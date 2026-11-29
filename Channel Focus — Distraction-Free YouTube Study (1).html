@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Channel Focus — Distraction-Free YouTube Study</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #faf8f3;
+      --bg-grid: #eae5d9;
+      --bg-surface: #ffffff;
+      --bg-surface-muted: #f3efe6;
+      --bg-hover: #efeae0;
+      --border-subtle: #ded8ca;
+      --border-strong: #c8c0ae;
+      --text-primary: #1f2421;
+      --text-secondary: #5c635e;
+      --text-muted: #848a85;
+      --accent: #3d6b4f;
+      --accent-hover: #2f553e;
+      --accent-soft: #e6efe9;
+      --accent-text: #2a4d38;
+      --track-bg: #e4ded0;
+      --note-line: #e4dfd3;
+      --warning: #b45309;
+      --star: #d97706;
+    }
+
+    html.dark {
+      --bg-base: #131c17;
+      --bg-grid: #1b2721;
+      --bg-surface: #19241e;
+      --bg-surface-muted: #202e27;
+      --bg-hover: #273830;
+      --border-subtle: #2b3c33;
+      --border-strong: #3b5246;
+      --text-primary: #f1f4f1;
+      --text-secondary: #a9b8af;
+      --text-muted: #788a80;
+      --accent: #6da381;
+      --accent-hover: #82b896;
+      --accent-soft: #22352b;
+      --accent-text: #9fd0b1;
+      --track-bg: #2c3d33;
+      --note-line: #27372f;
+      --warning: #fbbf24;
+      --star: #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      min-height: 100vh;
+    }
+
+    .font-serif-display {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .surface-muted {
+      background-color: var(--bg-surface-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+    html.dark .btn-accent {
+      color: #0e1712;
+      font-weight: 600;
+    }
+
+    .ruled-notes {
+      background-color: var(--bg-surface);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        var(--note-line) 27px,
+        var(--note-line) 28px
+      );
+      line-height: 28px;
+      padding-top: 6px;
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-700/20">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header id="top-header" class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-base)]/90 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <button type="button" id="brand-home-btn" class="flex items-center gap-2 text-left focus:outline-none group">
+          <span class="font-serif-display text-lg sm:text-xl tracking-tight font-semibold">
+            <span class="text-[var(--text-primary)]">CHANNEL</span>
+            <span class="text-[var(--accent)] ml-1">FOCUS</span>
+          </span>
+          <span class="hidden sm:inline-block text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium">Study</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <!-- Pomodoro Timer Pill -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full surface-card text-xs font-medium shadow-sm">
+            <button type="button" id="pomo-mode-btn" title="Switch Focus / Break" class="text-[var(--accent)] font-semibold hover:underline">
+              Focus
+            </button>
+            <span id="pomo-display" class="font-mono tabular-nums text-[var(--text-primary)] px-1">25:00</span>
+            <button type="button" id="pomo-toggle-btn" title="Start / Pause timer" class="p-1 rounded-full hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]">
+              <svg id="pomo-play-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pomo-pause-icon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button type="button" id="pomo-reset-btn" title="Reset timer" class="p-1 rounded-full hover:bg-[var(--bg-hover)] text-[var(--text-muted)]">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+
+          <!-- Stats Button -->
+          <button type="button" id="open-stats-btn" title="Study Stats" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg surface-card hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-secondary)] transition">
+            <svg class="w-3.5 h-3.5 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Stats</span>
+          </button>
+
+          <!-- Settings / API Key Button -->
+          <button type="button" id="open-settings-btn" title="YouTube URL & API Settings" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg surface-card hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-secondary)] transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="hidden md:inline">Settings</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button type="button" id="theme-toggle-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg surface-card hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-secondary)] transition">
+            <svg id="theme-sun-icon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="theme-moon-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span id="theme-label">Theme</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <!-- VIEW 1: LANDING / CHANNEL SEARCH -->
+      <section id="view-landing" class="max-w-2xl mx-auto pt-6 sm:pt-14 pb-12">
+        <div class="text-center mb-8">
+          <h1 class="font-serif-display text-3xl sm:text-5xl font-medium tracking-tight text-[var(--text-primary)] mb-3">
+            Watch one channel. Nothing else.
+          </h1>
+          <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-lg mx-auto leading-relaxed">
+            No home feed, no Shorts, no algorithmic rabbit holes. Pick a study channel below or paste any YouTube video URL to study with timestamped notes and a focus timer.
+          </p>
+        </div>
+
+        <!-- Search / URL Bar -->
+        <form id="landing-search-form" class="relative mb-6">
+          <div class="relative flex items-center">
+            <svg class="w-4 h-4 text-[var(--text-muted)] absolute left-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              id="landing-search-input"
+              type="text"
+              placeholder="Search a YouTube channel or paste a YouTube video URL..."
+              class="w-full pl-11 pr-24 py-3.5 rounded-xl surface-card text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] shadow-sm transition"
+            />
+            <button type="submit" class="absolute right-2 px-3.5 py-1.5 rounded-lg btn-accent text-xs sm:text-sm font-medium transition">
+              Go
+            </button>
+          </div>
+          <p id="landing-search-hint" class="mt-2 text-xs text-[var(--text-muted)] text-center">
+            Tip: Paste a <code class="px-1 py-0.5 rounded bg-[var(--bg-surface-muted)]">youtube.com/watch?v=...</code> link to open it directly in the distraction-free player.
+          </p>
+        </form>
+
+        <!-- Channel List -->
+        <div id="landing-channel-list" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 2: CHANNEL VIDEO GRID -->
+      <section id="view-grid" class="hidden space-y-6">
+        <!-- Channel Control Bar -->
+        <div class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Channel Identity & Switch -->
+            <div class="flex items-center justify-between sm:justify-start gap-3">
+              <div class="flex items-center gap-3">
+                <div id="grid-channel-avatar" class="w-11 h-11 rounded-full flex items-center justify-center font-serif-display font-semibold text-base shrink-0"></div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 id="grid-channel-name" class="font-serif-display text-xl sm:text-2xl font-medium text-[var(--text-primary)]"></h2>
+                    <button type="button" id="switch-channel-btn" class="px-2.5 py-1 rounded-md surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-secondary)] transition">
+                      Switch
+                    </button>
+                  </div>
+                  <p id="grid-channel-desc" class="text-xs text-[var(--text-secondary)] line-clamp-1"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- In-Channel Video Search & Progress -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="relative flex-1 sm:w-64">
+                <svg class="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                  id="grid-video-search"
+                  type="text"
+                  placeholder="Search videos in this channel..."
+                  class="w-full pl-9 pr-3 py-2 rounded-lg surface-muted text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                />
+              </div>
+
+              <div class="sm:w-48">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="text-[var(--text-secondary)] font-medium">Channel progress</span>
+                  <span id="grid-progress-label" class="font-semibold text-[var(--accent)] tabular-nums">0% watched</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--track-bg)] overflow-hidden">
+                  <div id="grid-progress-bar" class="h-full bg-[var(--accent)] rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Tabs & Add Custom Video -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+            <div id="grid-filter-tabs" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-filter="all" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">All</button>
+              <button type="button" data-filter="completed" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">Completed</button>
+              <button type="button" data-filter="bookmarked" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">Bookmarked</button>
+              <button type="button" data-filter="progress" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">Marked as progress</button>
+              <button type="button" data-filter="playlist" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition">Playlist</button>
+            </div>
+
+            <button type="button" id="add-video-modal-btn" class="px-3 py-1.5 rounded-lg surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--accent-text)] flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Add YouTube URL
+            </button>
+          </div>
+        </div>
+
+        <!-- Video Grid -->
+        <div id="video-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+        <div id="video-grid-empty" class="hidden surface-card rounded-2xl p-10 text-center">
+          <p class="font-serif-display text-lg text-[var(--text-primary)] mb-1">No videos match this filter</p>
+          <p class="text-xs text-[var(--text-secondary)]">Try switching tabs or clearing your search query.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 3: VIDEO PLAYER -->
+      <section id="view-player" class="hidden">
+        <div id="player-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left Sidebar (Recently Watched / Playlist / Ruled Notes) -->
+          <aside id="player-sidebar" class="lg:col-span-4 xl:col-span-3 surface-card rounded-2xl overflow-hidden shadow-sm order-2 lg:order-1">
+            <!-- Sidebar Channel Header -->
+            <div class="p-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="sidebar-channel-avatar" class="w-8 h-8 rounded-full flex items-center justify-center font-serif-display font-semibold text-xs shrink-0"></div>
+                <div class="min-w-0">
+                  <div id="sidebar-channel-name" class="text-sm font-semibold text-[var(--text-primary)] truncate"></div>
+                  <div id="sidebar-channel-count" class="text-[11px] text-[var(--text-muted)]"></div>
+                </div>
+              </div>
+              <button type="button" id="sidebar-switch-btn" class="text-xs text-[var(--accent)] hover:underline shrink-0">Switch</button>
+            </div>
+
+            <!-- Sidebar Search -->
+            <div class="p-3 border-b border-[var(--border-subtle)]">
+              <div class="relative">
+                <svg class="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                  id="sidebar-search-input"
+                  type="text"
+                  placeholder="Search bar — jump to video..."
+                  class="w-full pl-8 pr-3 py-1.5 rounded-lg surface-muted text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                />
+              </div>
+            </div>
+
+            <!-- Sidebar Mode Switcher -->
+            <div class="grid grid-cols-3 border-b border-[var(--border-subtle)] text-xs font-medium">
+              <button type="button" data-sidebar-tab="recent" class="sidebar-tab py-2.5 text-center transition">Recent</button>
+              <button type="button" data-sidebar-tab="playlist" class="sidebar-tab py-2.5 text-center transition">Playlist</button>
+              <button type="button" data-sidebar-tab="notes" class="sidebar-tab py-2.5 text-center transition">Notes</button>
+            </div>
+
+            <!-- Sidebar Content: Recently Watched / Search Results -->
+            <div id="sidebar-panel-recent" class="p-3 max-h-[460px] overflow-y-auto space-y-2"></div>
+
+            <!-- Sidebar Content: Playlist Queue -->
+            <div id="sidebar-panel-playlist" class="hidden p-3 max-h-[460px] overflow-y-auto space-y-2"></div>
+
+            <!-- Sidebar Content: Ruled Notes Pad -->
+            <div id="sidebar-panel-notes" class="hidden flex flex-col">
+              <div class="px-3 py-2 bg-[var(--bg-surface-muted)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                <button type="button" id="insert-timestamp-btn" class="px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] text-[11px] font-medium hover:opacity-90 flex items-center gap-1 transition" title="Shortcut: Ctrl+M">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  + Timestamp
+                </button>
+                <button type="button" id="export-notes-btn" class="px-2 py-1 rounded surface-card hover:bg-[var(--bg-hover)] text-[11px] font-medium text-[var(--text-secondary)] transition">
+                  Export .md
+                </button>
+              </div>
+              <textarea
+                id="video-notes-textarea"
+                rows="11"
+                placeholder="Write anything about this video — key points, doubts, questions to revisit... Click '+ Timestamp' to capture [MM:SS]."
+                class="w-full px-3.5 ruled-notes text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none resize-y border-0"
+              ></textarea>
+              <div id="notes-timestamps-bar" class="p-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] flex flex-wrap gap-1.5 empty:hidden"></div>
+            </div>
+          </aside>
+
+          <!-- Main Player Area -->
+          <div id="player-main" class="lg:col-span-8 xl:col-span-9 space-y-4 order-1 lg:order-2">
+            <!-- Top Back & Theater Controls -->
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="back-to-videos-btn" class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                Back to videos
+              </button>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="theater-mode-btn" class="px-2.5 py-1 rounded-lg surface-card hover:bg-[var(--bg-hover)] text-xs font-medium text-[var(--text-secondary)] transition">
+                  Theater mode
+                </button>
+                <button type="button" id="next-playlist-btn" class="hidden px-2.5 py-1 rounded-lg btn-accent text-xs font-medium transition">
+                  Play next →
+                </button>
+              </div>
+            </div>
+
+            <!-- 16:9 YouTube Player Container -->
+            <div id="player-frame-wrap" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-md border border-[var(--border-subtle)]">
+              <div id="yt-player-mount" class="w-full h-full"></div>
+            </div>
+
+            <!-- Video Metadata & Control Dock -->
+            <div class="surface-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div>
+                  <h1 id="player-video-title" class="font-serif-display text-xl sm:text-2xl font-medium text-[var(--text-primary)] leading-snug"></h1>
+                  <p id="player-video-meta" class="text-xs text-[var(--text-secondary)] mt-1"></p>
+                </div>
+
+                <!-- Playback Speed Controls -->
+                <div class="flex items-center gap-1 surface-muted p-1 rounded-lg shrink-0 self-start">
+                  <span class="text-[11px] text-[var(--text-muted)] px-1.5">Speed</span>
+                  <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded text-xs font-medium transition">1×</button>
+                  <button type="button" data-speed="1.25" class="speed-btn px-2 py-1 rounded text-xs font-medium transition">1.25×</button>
+                  <button type="button" data-speed="1.5" class="speed-btn px-2 py-1 rounded text-xs font-medium transition">1.5×</button>
+                  <button type="button" data-speed="2" class="speed-btn px-2 py-1 rounded text-xs font-medium transition">2×</button>
+                </div>
+              </div>
+
+              <!-- Action Toolbar -->
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                <button type="button" id="player-bookmark-btn" class="action-pill px-3 py-1.5 rounded-lg surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span>Bookmark</span>
+                </button>
+                <button type="button" id="player-complete-btn" class="action-pill px-3 py-1.5 rounded-lg surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Mark as completed</span>
+                </button>
+                <button type="button" id="player-progress-btn" class="action-pill px-3 py-1.5 rounded-lg surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>Marked as progress</span>
+                </button>
+                <button type="button" id="player-playlist-btn" class="action-pill px-3 py-1.5 rounded-lg surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>Playlist</span>
+                </button>
+                <button type="button" id="player-notes-btn" class="action-pill px-3 py-1.5 rounded-lg surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  <span>Notes</span>
+                </button>
+                <button type="button" id="player-desc-btn" class="action-pill px-3 py-1.5 rounded-lg surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                  <span>Description</span>
+                </button>
+                <button type="button" id="player-fullscreen-btn" class="action-pill px-3 py-1.5 rounded-lg surface-muted hover:bg-[var(--bg-hover)] text-xs font-medium flex items-center gap-1.5 transition ml-auto">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                  <span>Full screen</span>
+                </button>
+              </div>
+
+              <!-- Collapsible Description Panel -->
+              <div id="player-description-box" class="hidden pt-3 border-t border-[var(--border-subtle)] text-sm text-[var(--text-secondary)] leading-relaxed space-y-2">
+                <p id="player-description-text"></p>
+                <p class="text-xs text-[var(--text-muted)]">
+                  Keyboard shortcuts: <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-surface-muted)]">N</kbd> Notes · <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-surface-muted)]">B</kbd> Bookmark · <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-surface-muted)]">C</kbd> Complete · <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-surface-muted)]">T</kbd> Theater · <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-surface-muted)]">Ctrl+M</kbd> Timestamp
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD CUSTOM VIDEO URL -->
+  <div id="modal-add-video" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl font-medium text-[var(--text-primary)]">Add YouTube Video</h3>
+        <button type="button" data-close-modal="modal-add-video" class="p-1 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-muted)]">✕</button>
+      </div>
+      <form id="add-video-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">YouTube Video URL or ID</label>
+          <input id="custom-video-url" type="text" required placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-lg surface-muted text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">Title (optional)</label>
+          <input id="custom-video-title" type="text" placeholder="e.g. Lecture 4: Fourier Transforms" class="w-full px-3 py-2 rounded-lg surface-muted text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-add-video" class="px-3.5 py-2 rounded-lg surface-muted text-xs font-medium text-[var(--text-secondary)]">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg btn-accent text-xs font-medium">Add & Watch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: STUDY STATS -->
+  <div id="modal-stats" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl font-medium text-[var(--text-primary)]">Your Study Progress</h3>
+        <button type="button" data-close-modal="modal-stats" class="p-1 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-muted)]">✕</button>
+      </div>
+      <div id="stats-grid" class="grid grid-cols-2 gap-3"></div>
+      <p class="text-xs text-[var(--text-muted)]">All progress, notes, playlists, and focus minutes are saved locally in your browser.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS (API KEY + SOUND) -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl font-medium text-[var(--text-primary)]">Study Settings</h3>
+        <button type="button" data-close-modal="modal-settings" class="p-1 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-muted)]">✕</button>
+      </div>
+      <form id="settings-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">Optional YouTube Data API v3 Key</label>
+          <input id="yt-api-key-input" type="password" placeholder="AIza... (optional for live channel search)" class="w-full px-3 py-2 rounded-lg surface-muted text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+          <p class="text-[11px] text-[var(--text-muted)] mt-1">Without a key, you can search the curated study channels or paste any YouTube video URL directly.</p>
+        </div>
+        <label class="flex items-center justify-between p-3 rounded-xl surface-muted cursor-pointer">
+          <span class="text-xs font-medium text-[var(--text-primary)]">Pomodoro completion chime</span>
+          <input id="pomo-sound-toggle" type="checkbox" class="accent-[var(--accent)] w-4 h-4" />
+        </label>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="modal-settings" class="px-3.5 py-2 rounded-lg surface-muted text-xs font-medium text-[var(--text-secondary)]">Close</button>
+          <button type="submit" class="px-4 py-2 rounded-lg btn-accent text-xs font-medium">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--text-primary)] text-[var(--bg-base)] text-xs font-medium shadow-lg transition-opacity duration-200"></div>
+
+  <script>
+    // ==============================
+    // 1. CURATED STUDY CHANNELS DATA
+    // ==============================
+    const DEFAULT_CHANNELS = [
+      {
+        id: '3blue1brown',
+        name: '3Blue1Brown',
+        initials: '3B',
+        accentBg: '#1e3a5f',
+        description: 'Animated mathematics exploring calculus, linear algebra, neural networks, and deep visual intuition.',
+        videos: [
+          { id: 'WUvTyaaNkzM', title: 'The essence of calculus', date: '2017-04-28', duration: '17:05', seconds: 1025, description: 'Visualizing derivatives, integrals, and the fundamental theorem of calculus from first principles.' },
+          { id: 'kjBOesZCoqc', title: 'Essence of linear algebra preview', date: '2016-08-05', duration: '5:09', seconds: 309, description: 'Why linear algebra is best understood geometrically before diving into matrix computations.' },
+          { id: 'fNk_zzaMoSs', title: 'Vectors | Chapter 1, Essence of linear algebra', date: '2016-08-06', duration: '9:52', seconds: 592, description: 'Bridging physics, computer science, and mathematics perspectives on vectors.' },
+          { id: 'kYB8IZa5AuE', title: 'Linear transformations and matrices | Chapter 3, Essence of linear algebra', date: '2016-08-07', duration: '10:59', seconds: 659, description: 'Understanding matrices as spatial transformations of grid lines and basis vectors.' },
+          { id: 'YG15m2VwSjA', title: 'Visualizing the chain rule and product rule | Chapter 4, Essence of calculus', date: '2017-05-01', duration: '15:56', seconds: 956, description: 'Geometric intuition behind why the product rule and chain rule work.' }
+        ]
+      },
+      {
+        id: 'mit-ocw',
+        name: 'MIT OpenCourseWare',
+        initials: 'MIT',
+        accentBg: '#7f1d1d',
+        description: 'Full university lectures in linear algebra, quantum physics, and classical mechanics from MIT faculty.',
+        videos: [
+          { id: 'J7DzL2_Na80', title: '1. The Geometry of Linear Equations', date: '2019-09-24', duration: '39:49', seconds: 2389, description: 'Prof. Gilbert Strang introduces row and column pictures of linear systems.' },
+          { id: 'lZ3bPUKo5zc', title: 'Lecture 1: Introduction to Superposition', date: '2014-06-18', duration: '1:16:07', seconds: 4567, description: 'MIT 8.04 Quantum Physics I — foundational experiments and superposition principles.' },
+          { id: 'Uk5DUtHY7LM', title: 'Lecture 7: More on Energy Eigenstates', date: '2014-06-18', duration: '1:15:54', seconds: 4554, description: 'Solving the time-independent Schrödinger equation for bound states.' },
+          { id: '-fhWuEt5yKc', title: 'Gravity', date: '2014-08-14', duration: '13:14', seconds: 794, description: 'Classical mechanics concept module on gravitational fields and orbital motion.' },
+          { id: '83NmtaE7fEk', title: '3.4 Projectile Motion', date: '2017-06-02', duration: '6:12', seconds: 372, description: 'Decomposing two-dimensional projectile trajectories into independent axes.' }
+        ]
+      },
+      {
+        id: 'crashcourse',
+        name: 'CrashCourse',
+        initials: 'CC',
+        accentBg: '#9a3412',
+        description: 'Fast-paced, structured series covering Computer Science, History of Science, Physics, and more.',
+        videos: [
+          { id: 'O5nskjZ_GoI', title: 'Early Computing: Crash Course Computer Science #1', date: '2017-02-22', duration: '11:53', seconds: 713, description: 'From the abacus and Babbage’s Analytical Engine to punch-card tabulators.' },
+          { id: '7Jr0SFMQ4Rs', title: 'Screens & 2D Graphics: Crash Course Computer Science #23', date: '2017-08-09', duration: '11:32', seconds: 692, description: 'How computers evolved from teletypes to vector displays and raster framebuffers.' },
+          { id: '-4E2-0sxVUM', title: 'Computer Vision: Crash Course Computer Science #35', date: '2017-11-15', duration: '11:10', seconds: 670, description: 'Edge detection, convolutional neural networks, and how machines interpret pixels.' },
+          { id: 'NgVSHXOz3jI', title: "Einstein's Revolution: Crash Course History of Science #32", date: '2019-01-07', duration: '12:07', seconds: 727, description: 'Special and general relativity and how 1905 reshaped modern physics.' },
+          { id: '3xdmEwTIsd0', title: 'The Computer and Turing: Crash Course History of Science #36', date: '2019-02-11', duration: '11:54', seconds: 714, description: 'Alan Turing, Bletchley Park, and the birth of theoretical computer science.' }
+        ]
+      },
+      {
+        id: 'fireship',
+        name: 'Fireship',
+        initials: 'FS',
+        accentBg: '#365314',
+        description: 'High-intensity code tutorials and crisp 100-second conceptual overviews of languages and frameworks.',
+        videos: [
+          { id: 'DHjqpvDnNGE', title: 'JavaScript in 100 Seconds', date: '2022-01-13', duration: '2:36', seconds: 156, description: 'The history, event loop, and core syntax of JavaScript in 100 seconds.' },
+          { id: 'x7X9w_GIm1s', title: 'Python in 100 Seconds', date: '2021-10-25', duration: '2:24', seconds: 144, description: 'Why Python powers data science, automation, and readable software.' },
+          { id: '5C_HPTJg5ek', title: 'Rust in 100 Seconds', date: '2021-10-12', duration: '2:29', seconds: 149, description: 'Memory safety without garbage collection via ownership and borrowing.' },
+          { id: 'l9AzO1FMgM8', title: 'Java in 100 Seconds', date: '2021-11-03', duration: '2:25', seconds: 145, description: 'Write once, run anywhere: JVM bytecode, classes, and enterprise tooling.' },
+          { id: 'nAchMctX4YA', title: 'Swift in 100 Seconds', date: '2021-11-22', duration: '2:25', seconds: 145, description: 'Apple’s modern compiled language for iOS, macOS, and beyond.' }
+        ]
+      }
+    ];
+
+    // ==============================
+    // 2. PERSISTENT STATE
+    // ==============================
+    const STORAGE_KEY = 'channel_focus_pro_v1';
+
+    function loadState() {
+      const defaults = {
+        theme: 'light',
+        view: 'landing',
+        activeChannelId: '3blue1brown',
+        activeVideoId: null,
+        activeFilter: 'all',
+        sidebarTab: 'recent',
+        theaterMode: false,
+        playbackSpeed: 1,
+        completed: {},
+        bookmarked: {},
+        inProgress: {},
+        playlist: {},
+        notes: {},
+        recent: [],
+        customVideos: [],
+        focusMinutes: 0,
+        apiKey: '',
+        pomoSound: true
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    let state = loadState();
+    let channels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let pomoInterval = null;
+    let pomoMode = 'focus'; // 'focus' | 'break'
+    let pomoSecondsLeft = 25 * 60;
+    let pomoRunning = false;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function getAllChannels() {
+      const list = channels.map(ch => ({
+        ...ch,
+        videos: [
+          ...ch.videos,
+          ...state.customVideos.filter(v => v.channelId === ch.id)
+        ]
+      }));
+      const customStandalone = state.customVideos.filter(v => v.channelId === 'custom');
+      if (customStandalone.length > 0) {
+        list.push({
+          id: 'custom',
+          name: 'Custom Study Links',
+          initials: 'YT',
+          accentBg: '#3d6b4f',
+          description: 'Videos you added directly via YouTube URL for distraction-free study.',
+          videos: customStandalone
+        });
+      }
+      return list;
+    }
+
+    function getActiveChannel() {
+      const all = getAllChannels();
+      return all.find(c => c.id === state.activeChannelId) || all[0];
+    }
+
+    function findVideoById(videoId) {
+      for (const ch of getAllChannels()) {
+        const found = ch.videos.find(v => v.id === videoId);
+        if (found) return { video: found, channel: ch };
+      }
+      return null;
+    }
+
+    // ==============================
+    // 3. UTILITIES & TOAST
+    // ==============================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function parseYouTubeId(input) {
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      try {
+        const url = new URL(trimmed.startsWith('http') ? trimmed : 'https://' + trimmed);
+        if (url.hostname.includes('youtu.be')) {
+          return url.pathname.slice(1).split('/')[0];
+        }
+        if (url.searchParams.get('v')) {
+          return url.searchParams.get('v');
+        }
+        const parts = url.pathname.split('/');
+        const embedIdx = parts.indexOf('embed');
+        if (embedIdx !== -1 && parts[embedIdx + 1]) return parts[embedIdx + 1];
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    function formatTime(secs) {
+      const s = Math.max(0, Math.floor(secs || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function playChime() {
+      if (!state.pomoSound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.6);
+        });
+      } catch (e) {
+        // AudioContext blocked or unavailable
+      }
+    }
+
+    // ==============================
+    // 4. THEME & POMODORO TIMER
+    // ==============================
+    function applyTheme() {
+      const html = document.documentElement;
+      const sun = document.getElementById('theme-sun-icon');
+      const moon = document.getElementById('theme-moon-icon');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        sun.classList.remove('hidden');
+        moon.classList.add('hidden');
+      } else {
+        html.classList.remove('dark');
+        sun.classList.add('hidden');
+        moon.classList.remove('hidden');
+      }
+    }
+
+    function updatePomodoroUI() {
+      const m = Math.floor(pomoSecondsLeft / 60);
+      const s = pomoSecondsLeft % 60;
+      document.getElementById('pomo-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('pomo-mode-btn').textContent = pomoMode === 'focus' ? 'Focus' : 'Break';
+      document.getElementById('pomo-play-icon').classList.toggle('hidden', pomoRunning);
+      document.getElementById('pomo-pause-icon').classList.toggle('hidden', !pomoRunning);
+    }
+
+    function togglePomodoro() {
+      if (pomoRunning) {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+      } else {
+        pomoRunning = true;
+        pomoInterval = setInterval(() => {
+          pomoSecondsLeft--;
+          if (pomoMode === 'focus' && pomoSecondsLeft % 60 === 0 && pomoSecondsLeft > 0) {
+            state.focusMinutes += 1;
+            saveState();
+          }
+          if (pomoSecondsLeft <= 0) {
+            clearInterval(pomoInterval);
+            pomoRunning = false;
+            playChime();
+            if (pomoMode === 'focus') {
+              state.focusMinutes += 1;
+              saveState();
+              pomoMode = 'break';
+              pomoSecondsLeft = 5 * 60;
+              showToast('Focus session complete! Time for a 5-minute break.');
+            } else {
+              pomoMode = 'focus';
+              pomoSecondsLeft = 25 * 60;
+              showToast('Break finished! Ready for another focus block.');
+            }
+          }
+          updatePomodoroUI();
+        }, 1000);
+      }
+      updatePomodoroUI();
+    }
+
+    // ==============================
+    // 5. YOUTUBE IFRAME API
+    // ==============================
+    function loadYouTubeAPI() {
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        return;
+      }
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (state.view === 'player' && state.activeVideoId) {
+        mountPlayer(state.activeVideoId);
+      }
+    };
+
+    function mountPlayer(videoId) {
+      const mount = document.getElementById('yt-player-mount');
+      if (ytApiReady && window.YT && window.YT.Player) {
+        if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+          ytPlayer.loadVideoById(videoId);
+          setTimeout(() => {
+            try { ytPlayer.setPlaybackRate(state.playbackSpeed); } catch (e) {}
+          }, 400);
+          return;
+        }
+        mount.innerHTML = '<div id="yt-iframe-target" class="w-full h-full"></div>';
+        ytPlayer = new YT.Player('yt-iframe-target', {
+          videoId: videoId,
+          playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+          events: {
+            onReady: (ev) => {
+              try { ev.target.setPlaybackRate(state.playbackSpeed); } catch (e) {}
+            },
+            onStateChange: (ev) => {
+              if (ev.data === YT.PlayerState.ENDED) {
+                const ch = getActiveChannel();
+                const playlistIds = ch.videos.filter(v => state.playlist[v.id]).map(v => v.id);
+                const idx = playlistIds.indexOf(state.activeVideoId);
+                if (idx !== -1 && idx + 1 < playlistIds.length) {
+                  openPlayer(playlistIds[idx + 1]);
+                }
+              }
+            }
+          }
+        });
+      } else {
+        ytPlayer = null;
+        mount.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?enablejsapi=1&rel=0&modestbranding=1" title="YouTube study player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      }
+    }
+
+    // ==============================
+    // 6. VIEW ROUTING & RENDERING
+    // ==============================
+    function switchView(viewName) {
+      state.view = viewName;
+      saveState();
+      document.getElementById('view-landing').classList.toggle('hidden', viewName !== 'landing');
+      document.getElementById('view-grid').classList.toggle('hidden', viewName !== 'grid');
+      document.getElementById('view-player').classList.toggle('hidden', viewName !== 'player');
+
+      if (viewName === 'landing') renderLanding();
+      if (viewName === 'grid') renderGrid();
+      if (viewName === 'player') renderPlayerView();
+    }
+
+    // --- VIEW 1: LANDING ---
+    function renderLanding(query = '') {
+      const q = query.trim().toLowerCase();
+      const all = getAllChannels();
+      const filtered = all.filter(ch =>
+        !q ||
+        ch.name.toLowerCase().includes(q) ||
+        ch.description.toLowerCase().includes(q)
+      );
+
+      const container = document.getElementById('landing-channel-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="surface-card rounded-xl p-6 text-center space-y-2">
+            <p class="text-sm font-medium text-[var(--text-primary)]">No matching curated channel for "${escapeHtml(query)}"</p>
+            <p class="text-xs text-[var(--text-secondary)]">Paste a YouTube video URL above to watch it directly, or add a YouTube Data API v3 key in Settings for live channel search.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(ch => {
+        const doneCount = ch.videos.filter(v => state.completed[v.id]).length;
+        return `
+          <div class="surface-card rounded-xl p-4 flex items-center justify-between gap-4 hover:border-[var(--accent)] transition shadow-sm">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center font-serif-display font-semibold text-sm text-white shrink-0" style="background-color:${ch.accentBg}">
+                ${escapeHtml(ch.initials)}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-medium text-sm sm:text-base text-[var(--text-primary)] truncate">${escapeHtml(ch.name)}</h3>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] shrink-0">${ch.videos.length} videos</span>
+                  ${doneCount > 0 ? `<span class="text-[11px] text-[var(--accent)] font-medium shrink-0">${doneCount} done</span>` : ''}
+                </div>
+                <p class="text-xs text-[var(--text-secondary)] line-clamp-1 mt-0.5">${escapeHtml(ch.description)}</p>
+              </div>
+            </div>
+            <button type="button" data-select-channel="${escapeHtml(ch.id)}" class="px-3.5 py-1.5 rounded-lg btn-accent text-xs font-medium shrink-0 transition">
+              Select
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- VIEW 2: GRID ---
+    function renderGrid() {
+      const ch = getActiveChannel();
+      const avatar = document.getElementById('grid-channel-avatar');
+      avatar.textContent = ch.initials;
+      avatar.style.backgroundColor = ch.accentBg;
+      avatar.style.color = '#ffffff';
+
+      document.getElementById('grid-channel-name').textContent = ch.name;
+      document.getElementById('grid-channel-desc').textContent = ch.description;
+
+      const total = ch.videos.length;
+      const done = ch.videos.filter(v => state.completed[v.id]).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('grid-progress-label').textContent = `${pct}% watched`;
+      document.getElementById('grid-progress-bar').style.width = `${pct}%`;
+
+      // Update Filter Tab styles
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        const isActive = btn.dataset.filter === state.activeFilter;
+        btn.className = `filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+          isActive
+            ? 'btn-accent'
+            : 'surface-muted text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+        }`;
+      });
+
+      const searchQ = document.getElementById('grid-video-search').value.trim().toLowerCase();
+      const videos = ch.videos.filter(v => {
+        const matchesSearch = !searchQ || v.title.toLowerCase().includes(searchQ);
+        if (!matchesSearch) return false;
+        if (state.activeFilter === 'completed') return !!state.completed[v.id];
+        if (state.activeFilter === 'bookmarked') return !!state.bookmarked[v.id];
+        if (state.activeFilter === 'progress') return !!state.inProgress[v.id];
+        if (state.activeFilter === 'playlist') return !!state.playlist[v.id];
+        return true;
+      });
+
+      const container = document.getElementById('video-grid-container');
+      const emptyEl = document.getElementById('video-grid-empty');
+      if (videos.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      container.innerHTML = videos.map(v => {
+        const isDone = !!state.completed[v.id];
+        const isStar = !!state.bookmarked[v.id];
+        const isProg = !!state.inProgress[v.id];
+        const isPlay = !!state.playlist[v.id];
+        const hasNotes = !!(state.notes[v.id] && state.notes[v.id].trim());
+        const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+
+        return `
+          <article class="surface-card rounded-xl overflow-hidden flex flex-col hover:border-[var(--accent)] transition shadow-sm group">
+            <button type="button" data-open-video="${escapeHtml(v.id)}" class="relative aspect-video w-full bg-[var(--bg-surface-muted)] overflow-hidden text-left">
+              <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" loading="lazy" />
+              <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-white text-[11px] font-mono tabular-nums">${escapeHtml(v.duration)}</span>
+              ${isDone ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-medium">Completed</span>` : ''}
+              ${!isDone && isProg ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-medium">In progress</span>` : ''}
+            </button>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <button type="button" data-open-video="${escapeHtml(v.id)}" class="text-left font-medium text-sm text-[var(--text-primary)] line-clamp-2 hover:text-[var(--accent)] transition">
+                  ${escapeHtml(v.title)}
+                </button>
+                <div class="flex items-center gap-2 mt-1.5 text-[11px] text-[var(--text-muted)]">
+                  <span>${escapeHtml(v.date)}</span>
+                  ${hasNotes ? `<span class="text-[var(--accent)] font-medium">• Notes</span>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
+                <button type="button" data-toggle-playlist="${escapeHtml(v.id)}" class="text-[11px] font-medium px-2 py-1 rounded ${isPlay ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'} transition">
+                  ${isPlay ? '✓ In Playlist' : '+ Playlist'}
+                </button>
+                <button type="button" data-toggle-bookmark="${escapeHtml(v.id)}" title="Bookmark video" class="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition">
+                  <svg class="w-4 h-4 ${isStar ? 'text-[var(--star)] fill-current' : 'text-[var(--text-muted)]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // --- VIEW 3: PLAYER ---
+    function openPlayer(videoId) {
+      const found = findVideoById(videoId);
+      if (!found) return;
+      state.activeChannelId = found.channel.id;
+      state.activeVideoId = videoId;
+      state.recent = [videoId, ...state.recent.filter(id => id !== videoId)].slice(0, 12);
+      saveState();
+      switchView('player');
+    }
+
+    function renderPlayerView() {
+      const found = findVideoById(state.activeVideoId);
+      if (!found) {
+        switchView('grid');
+        return;
+      }
+      const { video, channel } = found;
+
+      // Theater layout
+      const sidebar = document.getElementById('player-sidebar');
+      const main = document.getElementById('player-main');
+      const theaterBtn = document.getElementById('theater-mode-btn');
+      if (state.theaterMode) {
+        sidebar.classList.add('hidden');
+        main.className = 'lg:col-span-12 space-y-4 order-1';
+        theaterBtn.textContent = 'Exit theater';
+      } else {
+        sidebar.classList.remove('hidden');
+        main.className = 'lg:col-span-8 xl:col-span-9 space-y-4 order-1 lg:order-2';
+        theaterBtn.textContent = 'Theater mode';
+      }
+
+      // Sidebar header
+      const av = document.getElementById('sidebar-channel-avatar');
+      av.textContent = channel.initials;
+      av.style.backgroundColor = channel.accentBg;
+      av.style.color = '#ffffff';
+      document.getElementById('sidebar-channel-name').textContent = channel.name;
+      document.getElementById('sidebar-channel-count').textContent = `${channel.videos.length} study videos`;
+
+      // Main metadata
+      document.getElementById('player-video-title').textContent = video.title;
+      document.getElementById('player-video-meta').textContent = `Uploaded ${video.date} · Duration ${video.duration}`;
+      document.getElementById('player-description-text').textContent = video.description || 'Distraction-free study session.';
+
+      // Next playlist button
+      const playlistIds = channel.videos.filter(v => state.playlist[v.id]).map(v => v.id);
+      const idx = playlistIds.indexOf(video.id);
+      const nextBtn = document.getElementById('next-playlist-btn');
+      if (idx !== -1 && idx + 1 < playlistIds.length) {
+        nextBtn.classList.remove('hidden');
+        nextBtn.dataset.nextVideo = playlistIds[idx + 1];
+      } else {
+        nextBtn.classList.add('hidden');
+      }
+
+      // Speed buttons
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        const active = Number(btn.dataset.speed) === state.playbackSpeed;
+        btn.className = `speed-btn px-2 py-1 rounded text-xs font-medium transition ${
+          active ? 'btn-accent' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+        }`;
+      });
+
+      // Action button states
+      updatePlayerActionButtons(video.id);
+      renderSidebarTabs();
+      renderNotesPad(video.id);
+      mountPlayer(video.id);
+    }
+
+    function updatePlayerActionButtons(videoId) {
+      const bm = !!state.bookmarked[videoId];
+      const done = !!state.completed[videoId];
+      const prog = !!state.inProgress[videoId];
+      const play = !!state.playlist[videoId];
+
+      const setBtn = (id, active, activeText, inactiveText) => {
+        const el = document.getElementById(id);
+        el.querySelector('span').textContent = active ? activeText : inactiveText;
+        el.className = `action-pill px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
+          active
+            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/40'
+            : 'surface-muted hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]'
+        }`;
+      };
+
+      setBtn('player-bookmark-btn', bm, 'Bookmarked', 'Bookmark');
+      setBtn('player-complete-btn', done, 'Completed', 'Mark as completed');
+      setBtn('player-progress-btn', prog, 'In progress', 'Marked as progress');
+      setBtn('player-playlist-btn', play, 'In Playlist', '+ Playlist');
+    }
+
+    function renderSidebarTabs() {
+      document.querySelectorAll('.sidebar-tab').forEach(btn => {
+        const active = btn.dataset.sidebarTab === state.sidebarTab;
+        btn.className = `sidebar-tab py-2.5 text-center transition border-b-2 ${
+          active
+            ? 'border-[var(--accent)] text-[var(--accent)] font-semibold bg-[var(--bg-surface-muted)]/50'
+            : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        }`;
+      });
+
+      document.getElementById('sidebar-panel-recent').classList.toggle('hidden', state.sidebarTab !== 'recent');
+      document.getElementById('sidebar-panel-playlist').classList.toggle('hidden', state.sidebarTab !== 'playlist');
+      document.getElementById('sidebar-panel-notes').classList.toggle('hidden', state.sidebarTab !== 'notes');
+
+      const ch = getActiveChannel();
+      const q = document.getElementById('sidebar-search-input').value.trim().toLowerCase();
+
+      // Render Recent / Channel list
+      const recentPanel = document.getElementById('sidebar-panel-recent');
+      let listVideos = q
+        ? ch.videos.filter(v => v.title.toLowerCase().includes(q))
+        : state.recent.map(id => ch.videos.find(v => v.id === id)).filter(Boolean);
+      if (!q && listVideos.length === 0) listVideos = ch.videos.slice(0, 5);
+
+      recentPanel.innerHTML = listVideos.length
+        ? listVideos.map(v => renderMiniVideoItem(v)).join('')
+        : `<p class="text-xs text-[var(--text-muted)] text-center py-6">No matching videos.</p>`;
+
+      // Render Playlist panel
+      const playlistPanel = document.getElementById('sidebar-panel-playlist');
+      const playVideos = ch.videos.filter(v => state.playlist[v.id]);
+      const totalSecs = playVideos.reduce((acc, v) => acc + (v.seconds || 0), 0);
+      playlistPanel.innerHTML = playVideos.length
+        ? `<div class="text-[11px] text-[var(--text-muted)] px-1 pb-1 flex justify-between">
+             <span>${playVideos.length} queued</span>
+             <span>Total ${Math.round(totalSecs / 60)} min</span>
+           </div>` + playVideos.map(v => renderMiniVideoItem(v)).join('')
+        : `<p class="text-xs text-[var(--text-muted)] text-center py-6">No videos in playlist yet. Click "+ Playlist" on any video.</p>`;
+    }
+
+    function renderMiniVideoItem(v) {
+      const isCurrent = v.id === state.activeVideoId;
+      return `
+        <button type="button" data-open-video="${escapeHtml(v.id)}" class="w-full p-2 rounded-xl flex items-center gap-2.5 text-left transition ${
+          isCurrent ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/40' : 'hover:bg-[var(--bg-hover)]'
+        }">
+          <div class="w-20 aspect-video rounded-md overflow-hidden bg-black shrink-0 relative">
+            <img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg" alt="" class="w-full h-full object-cover" loading="lazy" />
+            <span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/80 text-white text-[9px] font-mono">${escapeHtml(v.duration)}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-medium text-[var(--text-primary)] line-clamp-2">${escapeHtml(v.title)}</div>
+            <div class="text-[10px] text-[var(--text-muted)] mt-0.5">${escapeHtml(v.date)}</div>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderNotesPad(videoId) {
+      const ta = document.getElementById('video-notes-textarea');
+      ta.value = state.notes[videoId] || '';
+      renderTimestampChips(ta.value);
+    }
+
+    function renderTimestampChips(text) {
+      const bar = document.getElementById('notes-timestamps-bar');
+      const matches = [...new Set((text.match(/\[\d{1,2}:\d{2}\]/g) || []))];
+      if (matches.length === 0) {
+        bar.innerHTML = '';
+        return;
+      }
+      bar.innerHTML = matches.map(ts => `
+        <button type="button" data-seek-ts="${ts}" class="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-[11px] font-mono hover:opacity-80 transition">
+          ▶ ${ts}
+        </button>
+      `).join('');
+    }
+
+    function insertCurrentTimestamp() {
+      let currentSec = 0;
+      if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+        try { currentSec = ytPlayer.getCurrentTime(); } catch (e) {}
+      }
+      const stamp = `[${formatTime(currentSec)}] `;
+      const ta = document.getElementById('video-notes-textarea');
+      const start = ta.selectionStart || ta.value.length;
+      const prefix = ta.value.length > 0 && !ta.value.endsWith('\n') && start === ta.value.length ? '\n' : '';
+      ta.value = ta.value.slice(0, start) + prefix + stamp + ta.value.slice(start);
+      state.notes[state.activeVideoId] = ta.value;
+      saveState();
+      renderTimestampChips(ta.value);
+      ta.focus();
+      showToast(`Inserted timestamp ${stamp.trim()}`);
+    }
+
+    // ==============================
+    // 7. LIVE YOUTUBE API SEARCH (OPTIONAL)
+    // ==============================
+    async function searchYouTubeLive(query) {
+      if (!state.apiKey) return;
+      try {
+        const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=4&q=${encodeURIComponent(query)}&key=${encodeURIComponent(state.apiKey)}`);
+        if (!res.ok) throw new Error('API request failed');
+        const data = await res.json();
+        if (!data.items || data.items.length === 0) return;
+        for (const item of data.items) {
+          const chId = item.id.channelId;
+          if (channels.some(c => c.id === chId)) continue;
+          const vRes = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&channelId=${encodeURIComponent(chId)}&maxResults=8&order=date&key=${encodeURIComponent(state.apiKey)}`);
+          const vData = vRes.ok ? await vRes.json() : { items: [] };
+          channels.unshift({
+            id: chId,
+            name: item.snippet.title,
+            initials: item.snippet.title.slice(0, 2).toUpperCase(),
+            accentBg: '#3d6b4f',
+            description: item.snippet.description || 'YouTube channel',
+            videos: (vData.items || []).map(v => ({
+              id: v.id.videoId,
+              title: v.snippet.title,
+              date: (v.snippet.publishedAt || '').slice(0, 10),
+              duration: 'Video',
+              seconds: 0,
+              description: v.snippet.description || ''
+            }))
+          });
+        }
+        renderLanding(query);
+      } catch (e) {
+        showToast('Live YouTube search failed — showing curated study channels.');
+      }
+    }
+
+    // ==============================
+    // 8. EVENT LISTENERS
+    // ==============================
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updatePomodoroUI();
+      loadYouTubeAPI();
+
+      // Restore initial view cleanly
+      if (state.view === 'player' && !findVideoById(state.activeVideoId)) {
+        state.view = 'landing';
+      }
+      switchView(state.view);
+
+      // Header buttons
+      document.getElementById('brand-home-btn').addEventListener('click', () => switchView('landing'));
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Pomodoro controls
+      document.getElementById('pomo-toggle-btn').addEventListener('click', togglePomodoro);
+      document.getElementById('pomo-reset-btn').addEventListener('click', () => {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+        pomoSecondsLeft = pomoMode === 'focus' ? 25 * 60 : 5 * 60;
+        updatePomodoroUI();
+      });
+      document.getElementById('pomo-mode-btn').addEventListener('click', () => {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+        pomoMode = pomoMode === 'focus' ? 'break' : 'focus';
+        pomoSecondsLeft = pomoMode === 'focus' ? 25 * 60 : 5 * 60;
+        updatePomodoroUI();
+      });
+
+      // Landing search & URL paste
+      const landingInput = document.getElementById('landing-search-input');
+      landingInput.addEventListener('input', () => renderLanding(landingInput.value));
+      document.getElementById('landing-search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = landingInput.value.trim();
+        const ytId = parseYouTubeId(val);
+        if (ytId) {
+          if (!findVideoById(ytId)) {
+            state.customVideos.push({
+              id: ytId,
+              channelId: 'custom',
+              title: `Study Video (${ytId})`,
+              date: new Date().toISOString().slice(0, 10),
+              duration: 'YouTube',
+              seconds: 0,
+              description: 'Added directly via URL for distraction-free study.'
+            });
+            saveState();
+          }
+          openPlayer(ytId);
+          return;
+        }
+        if (state.apiKey && val) {
+          searchYouTubeLive(val);
+        } else {
+          renderLanding(val);
+        }
+      });
+
+      // Delegated clicks on Landing channel list
+      document.getElementById('landing-channel-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-channel]');
+        if (!btn) return;
+        state.activeChannelId = btn.dataset.selectChannel;
+        state.activeFilter = 'all';
+        saveState();
+        switchView('grid');
+      });
+
+      // Grid controls
+      document.getElementById('switch-channel-btn').addEventListener('click', () => switchView('landing'));
+      document.getElementById('sidebar-switch-btn').addEventListener('click', () => switchView('landing'));
+      document.getElementById('back-to-videos-btn').addEventListener('click', () => switchView('grid'));
+      document.getElementById('grid-video-search').addEventListener('input', () => renderGrid());
+
+      document.getElementById('grid-filter-tabs').addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-filter]');
+        if (!tab) return;
+        state.activeFilter = tab.dataset.filter;
+        saveState();
+        renderGrid();
+      });
+
+      document.getElementById('video-grid-container').addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-open-video]');
+        if (openBtn) {
+          openPlayer(openBtn.dataset.openVideo);
+          return;
+        }
+        const bmBtn = e.target.closest('[data-toggle-bookmark]');
+        if (bmBtn) {
+          const id = bmBtn.dataset.toggleBookmark;
+          state.bookmarked[id] = !state.bookmarked[id];
+          saveState();
+          renderGrid();
+          return;
+        }
+        const plBtn = e.target.closest('[data-toggle-playlist]');
+        if (plBtn) {
+          const id = plBtn.dataset.togglePlaylist;
+          state.playlist[id] = !state.playlist[id];
+          saveState();
+          renderGrid();
+        }
+      });
+
+      // Player view controls
+      document.getElementById('theater-mode-btn').addEventListener('click', () => {
+        state.theaterMode = !state.theaterMode;
+        saveState();
+        renderPlayerView();
+      });
+
+      document.getElementById('next-playlist-btn').addEventListener('click', (e) => {
+        const nextId = e.currentTarget.dataset.nextVideo;
+        if (nextId) openPlayer(nextId);
+      });
+
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.playbackSpeed = Number(btn.dataset.speed);
+          saveState();
+          if (ytPlayer && typeof ytPlayer.setPlaybackRate === 'function') {
+            try { ytPlayer.setPlaybackRate(state.playbackSpeed); } catch (e) {}
+          }
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            const active = Number(b.dataset.speed) === state.playbackSpeed;
+            b.className = `speed-btn px-2 py-1 rounded text-xs font-medium transition ${
+              active ? 'btn-accent' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+            }`;
+          });
+          showToast(`Playback speed set to ${state.playbackSpeed}×`);
+        });
+      });
+
+      document.getElementById('player-bookmark-btn').addEventListener('click', () => {
+        const id = state.activeVideoId;
+        state.bookmarked[id] = !state.bookmarked[id];
+        saveState();
+        updatePlayerActionButtons(id);
+      });
+
+      document.getElementById('player-complete-btn').addEventListener('click', () => {
+        const id = state.activeVideoId;
+        state.completed[id] = !state.completed[id];
+        if (state.completed[id]) state.inProgress[id] = false;
+        saveState();
+        updatePlayerActionButtons(id);
+      });
+
+      document.getElementById('player-progress-btn').addEventListener('click', () => {
+        const id = state.activeVideoId;
+        state.inProgress[id] = !state.inProgress[id];
+        saveState();
+        updatePlayerActionButtons(id);
+      });
+
+      document.getElementById('player-playlist-btn').addEventListener('click', () => {
+        const id = state.activeVideoId;
+        state.playlist[id] = !state.playlist[id];
+        saveState();
+        updatePlayerActionButtons(id);
+        renderSidebarTabs();
+      });
+
+      document.getElementById('player-notes-btn').addEventListener('click', () => {
+        state.theaterMode = false;
+        state.sidebarTab = state.sidebarTab === 'notes' ? 'recent' : 'notes';
+        saveState();
+        renderPlayerView();
+      });
+
+      document.getElementById('player-desc-btn').addEventListener('click', () => {
+        document.getElementById('player-description-box').classList.toggle('hidden');
+      });
+
+      document.getElementById('player-fullscreen-btn').addEventListener('click', () => {
+        const wrap = document.getElementById('player-frame-wrap');
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        } else if (wrap.requestFullscreen) {
+          wrap.requestFullscreen().catch(() => showToast('Fullscreen blocked by browser.'));
+        }
+      });
+
+      // Sidebar tabs & search
+      document.querySelectorAll('.sidebar-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sidebarTab = btn.dataset.sidebarTab;
+          saveState();
+          renderSidebarTabs();
+        });
+      });
+      document.getElementById('sidebar-search-input').addEventListener('input', () => renderSidebarTabs());
+
+      document.getElementById('player-sidebar').addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-open-video]');
+        if (openBtn) {
+          openPlayer(openBtn.dataset.openVideo);
+          return;
+        }
+        const seekBtn = e.target.closest('[data-seek-ts]');
+        if (seekBtn) {
+          const raw = seekBtn.dataset.seekTs.replace(/[\[\]]/g, '');
+          const [m, s] = raw.split(':').map(Number);
+          const secs = (m || 0) * 60 + (s || 0);
+          if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+            try { ytPlayer.seekTo(secs, true); } catch (e) {}
+            showToast(`Jumped to ${seekBtn.dataset.seekTs}`);
+          } else {
+            showToast(`Timestamp ${seekBtn.dataset.seekTs}`);
+          }
+        }
+      });
+
+      // Notes pad
+      document.getElementById('video-notes-textarea').addEventListener('input', (e) => {
+        state.notes[state.activeVideoId] = e.target.value;
+        saveState();
+        renderTimestampChips(e.target.value);
+      });
+      document.getElementById('insert-timestamp-btn').addEventListener('click', insertCurrentTimestamp);
+      document.getElementById('export-notes-btn').addEventListener('click', () => {
+        const found = findVideoById(state.activeVideoId);
+        const content = `# ${found ? found.video.title : 'Study Notes'}\nChannel: ${found ? found.channel.name : ''}\n\n${state.notes[state.activeVideoId] || ''}`;
+        const blob = new Blob([content], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `study-notes-${state.activeVideoId}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported notes as Markdown');
+      });
+
+      // Modals
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.closeModal).classList.add('hidden');
+        });
+      });
+
+      document.getElementById('add-video-modal-btn').addEventListener('click', () => {
+        document.getElementById('modal-add-video').classList.remove('hidden');
+      });
+
+      document.getElementById('add-video-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const urlVal = document.getElementById('custom-video-url').value;
+        const titleVal = document.getElementById('custom-video-title').value.trim();
+        const ytId = parseYouTubeId(urlVal);
+        if (!ytId) {
+          showToast('Please enter a valid YouTube video URL or 11-character ID.');
+          return;
+        }
+        if (!findVideoById(ytId)) {
+          state.customVideos.push({
+            id: ytId,
+            channelId: state.activeChannelId,
+            title: titleVal || `Custom Study Video (${ytId})`,
+            date: new Date().toISOString().slice(0, 10),
+            duration: 'YouTube',
+            seconds: 0,
+            description: 'Added directly via URL for distraction-free study.'
+          });
+          saveState();
+        }
+        document.getElementById('modal-add-video').classList.add('hidden');
+        document.getElementById('add-video-form').reset();
+        openPlayer(ytId);
+      });
+
+      document.getElementById('open-stats-btn').addEventListener('click', () => {
+        const done = Object.values(state.completed).filter(Boolean).length;
+        const bm = Object.values(state.bookmarked).filter(Boolean).length;
+        const notesCount = Object.values(state.notes).filter(n => n && n.trim()).length;
+        document.getElementById('stats-grid').innerHTML = `
+          <div class="surface-muted rounded-xl p-3.5">
+            <div class="text-xs text-[var(--text-secondary)]">Completed Videos</div>
+            <div class="font-serif-display text-2xl font-semibold text-[var(--accent)] mt-1">${done}</div>
+          </div>
+          <div class="surface-muted rounded-xl p-3.5">
+            <div class="text-xs text-[var(--text-secondary)]">Focus Minutes</div>
+            <div class="font-serif-display text-2xl font-semibold text-[var(--text-primary)] mt-1">${state.focusMinutes}</div>
+          </div>
+          <div class="surface-muted rounded-xl p-3.5">
+            <div class="text-xs text-[var(--text-secondary)]">Bookmarked</div>
+            <div class="font-serif-display text-2xl font-semibold text-[var(--text-primary)] mt-1">${bm}</div>
+          </div>
+          <div class="surface-muted rounded-xl p-3.5">
+            <div class="text-xs text-[var(--text-secondary)]">Videos with Notes</div>
+            <div class="font-serif-display text-2xl font-semibold text-[var(--text-primary)] mt-1">${notesCount}</div>
+          </div>
+        `;
+        document.getElementById('modal-stats').classList.remove('hidden');
+      });
+
+      document.getElementById('open-settings-btn').addEventListener('click', () => {
+        document.getElementById('yt-api-key-input').value = state.apiKey || '';
+        document.getElementById('pomo-sound-toggle').checked = !!state.pomoSound;
+        document.getElementById('modal-settings').classList.remove('hidden');
+      });
+
+      document.getElementById('settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.apiKey = document.getElementById('yt-api-key-input').value.trim();
+        state.pomoSound = document.getElementById('pomo-sound-toggle').checked;
+        saveState();
+        document.getElementById('modal-settings').classList.add('hidden');
+        showToast('Settings saved');
+      });
+
+      // Keyboard shortcuts in Player view
+      document.addEventListener('keydown', (e) => {
+        if (state.view !== 'player') return;
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (e.ctrlKey || e.metaKey) {
+          if (e.key.toLowerCase() === 'm') {
+            e.preventDefault();
+            state.sidebarTab = 'notes';
+            renderSidebarTabs();
+            insertCurrentTimestamp();
+          }
+          return;
+        }
+        if (tag === 'input' || tag === 'textarea') return;
+        const k = e.key.toLowerCase();
+        if (k === 'n') document.getElementById('player-notes-btn').click();
+        if (k === 'b') document.getElementById('player-bookmark-btn').click();
+        if (k === 'c') document.getElementById('player-complete-btn').click();
+        if (k === 't') document.getElementById('theater-mode-btn').click();
+      });
+    });
+  </script>
+</body>
+</html>
